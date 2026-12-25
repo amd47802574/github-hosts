@@ -1,0 +1,37 @@
+﻿name: Sync upstream
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge upstream into fork
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/maxiaof/github-hosts.git
+          git fetch upstream
+          git checkout master
+          if git merge --no-edit upstream/master; then
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse upstream/master)" ]; then
+              echo "already up to date"
+            else
+              git push origin master
+            fi
+          else
+            echo "Merge conflict with upstream - manual merge required" >&2
+            exit 1
+          fi
