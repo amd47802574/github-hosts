@@ -1,8 +1,8 @@
-﻿name: Sync upstream
+name: Sync upstream
 
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
